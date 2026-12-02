@@ -1,0 +1,97 @@
+SOLUTION_MASTER_SPECIES
+H		H+	-1.0	H		1.008
+H(0)		H2	0.0	H
+H(1)		H+	-1.0	0.0
+E		e-	0.0	0.0		0.0
+O		H2O	0.0	O		16.0
+O(0)		O2	0.0	O
+O(-2)		H2O	0.0	0.0
+
+A A 0 A 1
+Asx Asx 0 Asx 1
+Asn Asn 0 Asn 1
+Ao Ao 0 Ao 1
+Asxo Asxo 0 Asxo 1
+Asno Asno 0 Asno 1
+
+##############################
+SOLUTION_SPECIES
+
+H+ = H+
+	log_k	0.0
+	-gamma	9.0	0.0
+
+e- = e-
+	log_k	0.0
+
+H2O = H2O
+	log_k	0.0
+	
+H2O = OH- + H+
+	log_k	-14.0
+	delta_h 13.362	kcal
+	-analytic	-283.971	-0.05069842	13323.0	102.24447	-1119669.0
+	-gamma	3.5	0.0
+	
+2 H2O = O2 + 4 H+ + 4 e-
+	log_k	-86.08
+	delta_h 134.79 kcal
+
+2 H+ + 2 e- = H2
+	log_k	-3.15
+	delta_h -1.759
+
+A = A
+log_k 0	
+
+Asx = Asx
+log_k 0	
+
+Asn = Asn
+log_k 0	
+
+Ao = Ao
+log_k 0	
+
+Asxo = Asxo
+log_k 0	
+
+Asno = Asno
+log_k 0	      
+            
+##############################
+RATES
+R_1
+-start
+100	rate = 0.36/86400 * tot("A") * tot("water")
+200	moles = rate * time
+999	save moles
+-end
+
+R_2
+-start
+100	rate = 0.024/86400 * tot("Asx") * tot("water")
+200	moles = rate * time
+999	save moles
+-end
+
+R_3
+-start
+100	rate = 0.2/86400 * tot("A") * tot("water")
+200	moles = rate * time
+999	save moles
+-end
+
+R_4
+-start
+100	rate = 0.01/86400 * tot("Asx") * tot("water")
+200	moles = rate * time
+999	save moles
+-end
+
+R_5
+-start
+100	rate = 0.0524/86400 * tot("Asn") * tot("water")
+200	moles = rate * time
+999	save moles
+-end				
