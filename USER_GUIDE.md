@@ -1,105 +1,179 @@
 
-# User Guide: CoPhree Framework
+# CoPhree User Guide
 
-This guide describes the input files, output files, configuration options, and execution procedures for the two benchmark cases provided with the CoPhree framework.
+## 1. Overview
 
-## 1. Inputs (What You Need to Provide)
+CoPhree is a Python-driven framework for coordinating COMSOL Multiphysics and PHREEQC through sequential data exchange. This repository provides two benchmark cases to demonstrate its use:
 
-CoPhree requires COMSOL models, PHREEQC databases, and corresponding Python scripts to perform the coupled simulations. The input files are organized separately for each benchmark case.
+- **Case 1:** Multicomponent cation exchange.
+- **Case 2:** Pesticide transport and transformation in porous media.
 
-### 1.1 Case 1: Multicomponent Cation Exchange
+Each case contains its own COMSOL models, PHREEQC database, Python scripts, and `Results` directory. The two cases can be run independently.
 
-The main input files include:
+This guide describes the repository structure, software requirements, path configuration, and procedures for running the benchmark cases.
 
-- `Case1_first.mph` and `Case1_second.mph`: COMSOL models defining the physical transport processes for the initial and subsequent simulation steps.
-- `phreeqc.dat`: PHREEQC thermodynamic database used for geochemical calculations.
-- Python scripts in the `Case1/` directory: Coordinate the COMSOL and PHREEQC calculations and data exchange.
+## 2. Repository Structure
 
-### 1.2 Case 2: Pesticide Transport and Transformation
+The repository is organized as follows:
 
-The main input files include:
+```text
+CoPhree/
+├── Case1/
+│   ├── Results/
+│   ├── Case1_first.mph
+│   ├── Case1_second.mph
+│   ├── Main.py
+│   ├── comsol_1.py
+│   ├── comsol_2.py
+│   ├── main_1.py
+│   ├── phreeqc.dat
+│   ├── phreeqc_1.py
+│   └── phreeqc_2.py
+│
+├── Case2/
+│   ├── Results/
+│   ├── .gitkeep
+│   ├── Main.py
+│   ├── comsol_1.py
+│   ├── comsol_2.py
+│   ├── main_1.py
+│   ├── pesti.dat
+│   ├── pesti_initial_new.mph
+│   ├── pesti_new.mph
+│   ├── phreeqc_1.py
+│   └── phreeqc_2.py
+│
+├── LICENSE
+├── README.md
+├── USER_GUIDE.md
+└── requirements.txt
+```
 
-- `pesti_initial_new.mph` and `pesti_new.mph`: COMSOL models defining the physical transport processes for the initial and subsequent simulation steps.
-- `pesti.dat`: PHREEQC thermodynamic database used for geochemical calculations.
-- Python scripts in the `Case2/` directory: Coordinate the COMSOL and PHREEQC calculations and data exchange.
+The main Python scripts have the following roles:
 
-Users should ensure that the COMSOL models and PHREEQC databases are accessible from the corresponding Python scripts before starting a simulation.
+| File | Description |
+|---|---|
+| `Main.py` | Main entry point that sequentially executes `main_1.py`, `comsol_2.py`, and `phreeqc_2.py`. |
+| `main_1.py` | Coordinates the initial calculation by calling `comsol_1.py` and `phreeqc_1.py`. |
+| `comsol_1.py` | Performs the initial COMSOL calculation. |
+| `phreeqc_1.py` | Performs the initial PHREEQC calculation. |
+| `comsol_2.py` | Performs subsequent COMSOL calculations. |
+| `phreeqc_2.py` | Performs subsequent PHREEQC calculations. |
 
-## 2. Outputs (What the Code Generates)
+The execution procedure is:
 
-Simulation outputs are stored in the corresponding `Results/` directory of each benchmark case:
+1. `Main.py` starts `main_1.py`.
+2. `main_1.py` calls `comsol_1.py` and `phreeqc_1.py` to perform the initial calculations.
+3. After `main_1.py` finishes, `Main.py` proceeds to execute `comsol_2.py`.
+4. After `comsol_2.py` finishes, `Main.py` executes `phreeqc_2.py`.
 
-- `Case1/Results/`: Stores the output files generated during the multicomponent cation-exchange simulation.
-- `Case2/Results/`: Stores the output files generated during the pesticide transport and transformation simulation.
+The three scripts launched by `Main.py` are executed sequentially, not in parallel.
 
-During the coupling process, COMSOL exports physical transport data to text files. Python processes these data and transfers them to PHREEQC for geochemical calculations. The resulting geochemical data are subsequently written to text files and used as input for subsequent COMSOL simulation steps.
+## 3. Software Requirements and Configuration
 
-The output files include intermediate data exchanged between the two simulation programs and simulation results generated during the workflow. Their specific names and contents are determined by the corresponding Python scripts.
+### 3.1 Tested Environment
 
-## 3. Configuration Options
+The framework has been tested under the following software environment:
 
-Users can modify the simulation settings according to their modeling requirements.
+| Component | Version |
+|---|---|
+| Operating system | Windows 10 / Windows 11 |
+| Python | 3.10 |
+| COMSOL Multiphysics | 6.0 |
+| PHREEQC | 3.7.3 |
+| NumPy | 2.2.6 |
+| mph | 1.3.0 |
+| phreeqc (Python package) | 0.2.1 |
 
-### 3.1 Chemical Parameters
+A valid commercial COMSOL Multiphysics license is required. PHREEQC and the corresponding Python interface must also be available in the execution environment.
 
-Geochemical conditions and reaction settings can be modified in the PHREEQC input strings defined in the corresponding `phreeqc_1.py` and `phreeqc_2.py` scripts.
+The listed operating systems and software versions represent the tested configuration. Compatibility with other operating systems or software versions has not been verified.
 
-Depending on the benchmark case, these settings may include solution composition, temperature, pH, pe, exchange reactions, and kinetic reaction parameters.
+### 3.2 Install Python Dependencies
 
-### 3.2 Exchanger Capacity
+Open a terminal in the root directory of the CoPhree repository and install the required Python packages:
 
-For Case 1, the exchange-site capacity is specified in the `EXCHANGE` block of the PHREEQC input configuration. Users can modify the exchange-site amount according to their modeling requirements.
+```bash
+pip install -r requirements.txt
+```
 
-### 3.3 Physical Transport Parameters
+The `requirements.txt` file specifies the third-party Python packages required by the framework.
 
-Physical parameters, including transport properties, boundary conditions, and initial conditions, can be modified directly in the corresponding COMSOL models.
+### 3.3 Configure COMSOL File Paths
 
-### 3.4 Time-Stepping
+The COMSOL models use file paths to read and write data exchanged between COMSOL and PHREEQC.
 
-The simulation time-step settings and the number of coupling steps are controlled by the corresponding Python workflow scripts and COMSOL models. Users should ensure that the time-step settings in both programs are consistent.
+These file paths are configured inside the COMSOL model files. Because the paths are hard-coded, users must manually check and update them in the corresponding COMSOL models to match the local location of the CoPhree repository.
+
+The paths must point to the `Results` directory belonging to the relevant case:
+
+- Case 1: `Case1/Results/`
+- Case 2: `Case2/Results/`
+
+For example, when running Case 1, the COMSOL models `Case1_first.mph` and `Case1_second.mph` must use the appropriate file paths under `Case1/Results/`.
+
+Similarly, when running Case 2, the models `pesti_initial_new.mph` and `pesti_new.mph` must use the appropriate file paths under `Case2/Results/`.
+
+The Python scripts use paths based on the repository directory structure. Users should retain the original organization of the case directories and avoid moving individual scripts or model files to other locations.
 
 ## 4. Running the Benchmark Cases
 
-Each benchmark case is started through its corresponding `Main.py` script. Users only need to execute this main script; the individual Python modules do not need to be started manually.
+Each benchmark case is run independently through its own `Main.py` file.
 
-### 4.1 Running Case 1
+### 4.1 Case 1: Multicomponent Cation Exchange
 
-Navigate to the `Case1/` directory and execute:
+The required files are located in the `Case1` directory:
+
+- `Case1_first.mph`
+- `Case1_second.mph`
+- `phreeqc.dat`
+- Python scripts in the same directory
+
+After completing the COMSOL path configuration, open a terminal in the directory containing the `CoPhree` folder and execute:
 
 ```bash
+cd CoPhree/Case1
 python Main.py
 ```
 
-### 4.2 Running Case 2
+### 4.2 Case 2: Pesticide Transport and Transformation
 
-Navigate to the `Case2/` directory and execute:
+The required files are located in the `Case2` directory:
+
+- `pesti_initial_new.mph`
+- `pesti_new.mph`
+- `pesti.dat`
+- Python scripts in the same directory
+
+After completing the COMSOL path configuration, execute:
 
 ```bash
+cd CoPhree/Case2
 python Main.py
 ```
 
-After `Main.py` is executed, it coordinates the simulation workflow through the following Python modules:
+Each case is started separately. Running one case does not automatically start the other.
 
-- `main_1.py`: Performs the initial calculation workflow by calling `comsol_1.py` and `phreeqc_1.py`.
-- `comsol_2.py`: Handles the subsequent COMSOL transport calculations.
-- `phreeqc_2.py`: Handles the subsequent PHREEQC geochemical calculations.
+## 5. Input and Output Files
 
-The initial and subsequent calculations are coordinated by `Main.py` to enable sequential data exchange between COMSOL and PHREEQC throughout the simulation.
+### 5.1 Input Files
 
-## 5. Expected Behavior and Reproducibility
+The main input files for the two benchmark cases are summarized below:
 
-When a benchmark case is executed, the Python scripts automatically coordinate the COMSOL and PHREEQC calculations and manage the data exchange between the two programs.
+| Case | COMSOL models | PHREEQC database |
+|---|---|---|
+| Case 1 | `Case1_first.mph`, `Case1_second.mph` | `phreeqc.dat` |
+| Case 2 | `pesti_initial_new.mph`, `pesti_new.mph` | `pesti.dat` |
 
-The general execution procedure consists of:
+The COMSOL models define the physical transport calculations, while the PHREEQC databases provide the geochemical data required for the corresponding simulations.
 
-1. COMSOL performs the initial transport calculation.
-2. The initial transport results are transferred to PHREEQC for geochemical calculations.
-3. The subsequent COMSOL and PHREEQC calculations are coordinated through the corresponding Python modules.
-4. The geochemical results are transferred back to COMSOL and used in subsequent transport calculations.
-5. The simulation continues according to the specified coupling time steps.
+### 5.2 Results Directories
 
-The simulation outputs are saved in the corresponding `Results/` directory and can be inspected to examine the intermediate data exchange and final simulation results.
+Each case has its own `Results` directory for storing the COMSOL input and output files used during data exchange between COMSOL and PHREEQC.
 
-To reproduce the benchmark simulations reported in the associated paper, users should retain the provided COMSOL models, PHREEQC databases, and original simulation settings. The software versions and Python dependencies should also be consistent with those specified in `README.md`.
+- `Case1/Results/` stores the data exchange files generated and used by Case 1.
+- `Case2/Results/` stores the data exchange files generated and used by Case 2.
 
-The two benchmark cases demonstrate the application of CoPhree to multicomponent cation exchange and pesticide transport and transformation, respectively. Modifications to the input models, geochemical reaction definitions, or coupling time-step settings may lead to results that differ from those reported in the paper.
+The two directories are independent. Files from one case should not be placed in the other case's `Results` directory.
+
+Users should ensure that the corresponding `Results` directory exists and that the file paths configured in the COMSOL models point to the correct directory before starting a simulation.
